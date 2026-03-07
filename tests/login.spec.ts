@@ -6,7 +6,6 @@ test.describe('Login Page - UI Element Presence Tests', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-in');
-        await page.waitForLoadState('networkidle');
     });
 
     // LGN-001: Page heading is displayed correctly
@@ -65,7 +64,6 @@ test.describe('Login Page - Form Validation Edge Cases', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-in');
-        await page.waitForLoadState('networkidle');
     });
 
     // LGN-008: Submit with both fields empty
@@ -84,14 +82,13 @@ test.describe('Login Page - Form Validation Edge Cases', () => {
     });
 
     // LGN-009: Submit with only email empty
-    test('LGN-009: Should show warning when email is empty and password is filled', async ({ page }) => {
+    test('LGN-009: Should keep Login button disabled when email is empty and password is filled', async ({ page }) => {
         const passwordInput = page.locator('#auth-element-sign-in-password');
         await passwordInput.fill('TestPassword123!');
 
         const loginButton = page.locator('button:has-text("Login")');
-        const isDisabled = await loginButton.isDisabled();
-        // Email is required - button should remain disabled or show error
-        expect(isDisabled).toBeTruthy();
+        // Email is required - button should remain disabled
+        await expect(loginButton).toBeDisabled();
     });
 
     // LGN-010: Submit with only password empty
@@ -106,33 +103,33 @@ test.describe('Login Page - Form Validation Edge Cases', () => {
     });
 
     // LGN-011: Invalid email format (no @)
-    test('LGN-011: Should show error when email without @ is entered', async ({ page }) => {
+    test('LGN-011: Should keep Login button disabled when email without @ is entered', async ({ page }) => {
         const emailInput = page.locator('#auth-element-sign-in-email');
         await emailInput.fill('testuser');
         await emailInput.blur();
 
-        const errorHelper = page.locator('#auth-element-sign-in-email-helper-text');
-        await expect(errorHelper).toBeVisible({ timeout: 5000 });
+        const loginButton = page.locator('button:has-text("Login")');
+        await expect(loginButton).toBeDisabled();
     });
 
     // LGN-012: Invalid email format (no domain)
-    test('LGN-012: Should show error when email without domain is entered', async ({ page }) => {
+    test('LGN-012: Should keep Login button disabled when email without domain is entered', async ({ page }) => {
         const emailInput = page.locator('#auth-element-sign-in-email');
         await emailInput.fill('test@');
         await emailInput.blur();
 
-        const errorHelper = page.locator('#auth-element-sign-in-email-helper-text');
-        await expect(errorHelper).toBeVisible({ timeout: 5000 });
+        const loginButton = page.locator('button:has-text("Login")');
+        await expect(loginButton).toBeDisabled();
     });
 
     // LGN-013: Invalid email format (@ only)
-    test('LGN-013: Should show error when "@domain.com" is entered', async ({ page }) => {
+    test('LGN-013: Should keep Login button disabled when "@domain.com" is entered', async ({ page }) => {
         const emailInput = page.locator('#auth-element-sign-in-email');
         await emailInput.fill('@test.com');
         await emailInput.blur();
 
-        const errorHelper = page.locator('#auth-element-sign-in-email-helper-text');
-        await expect(errorHelper).toBeVisible({ timeout: 5000 });
+        const loginButton = page.locator('button:has-text("Login")');
+        await expect(loginButton).toBeDisabled();
     });
 
 });
@@ -142,29 +139,26 @@ test.describe('Login Page - Security Edge Cases', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-in');
-        await page.waitForLoadState('networkidle');
     });
 
     // LGN-014: SQL Injection attempt (email)
-    test('LGN-014: SQL Injection should be prevented', async ({ page }) => {
+    test('LGN-014: SQL Injection shouldn\'t enable login button', async ({ page }) => {
         const emailInput = page.locator('#auth-element-sign-in-email');
         await emailInput.fill("' OR '1'='1");
         await emailInput.blur();
 
-        // Should show validation error (invalid email format), NOT execute SQL
-        const errorHelper = page.locator('#auth-element-sign-in-email-helper-text');
-        await expect(errorHelper).toBeVisible({ timeout: 5000 });
+        const loginButton = page.locator('button:has-text("Login")');
+        await expect(loginButton).toBeDisabled();
     });
 
     // LGN-015: XSS Injection attempt (email)
-    test('LGN-015: XSS Injection should be prevented in email field', async ({ page }) => {
+    test('LGN-015: XSS Injection shouldn\'t enable login button', async ({ page }) => {
         const emailInput = page.locator('#auth-element-sign-in-email');
         await emailInput.fill('<script>alert("xss")</script>');
         await emailInput.blur();
 
-        // Verify no script execution - page should be stable  
-        const errorHelper = page.locator('#auth-element-sign-in-email-helper-text');
-        await expect(errorHelper).toBeVisible({ timeout: 5000 });
+        const loginButton = page.locator('button:has-text("Login")');
+        await expect(loginButton).toBeDisabled();
 
         // Confirm no alert dialog appeared
         let alertTriggered = false;
@@ -211,14 +205,13 @@ test.describe('Login Page - Navigation and UX Tests', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-in');
-        await page.waitForLoadState('networkidle');
     });
 
     // LGN-019: Click "Forgot Password?" link
     test('LGN-019: "Forgot Password?" link should redirect to the correct page', async ({ page }) => {
         const forgotPasswordLink = page.locator('a[href="/forgot-password"]');
         await forgotPasswordLink.click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForURL('**/forgot-password');
         expect(page.url()).toContain('/forgot-password');
     });
 
@@ -226,7 +219,7 @@ test.describe('Login Page - Navigation and UX Tests', () => {
     test('LGN-020: "Sign Up" link should redirect to /sign-up page', async ({ page }) => {
         const signUpLink = page.locator('a[href="/sign-up"]');
         await signUpLink.click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForURL('**/sign-up');
         expect(page.url()).toContain('/sign-up');
     });
 

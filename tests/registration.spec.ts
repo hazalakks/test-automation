@@ -6,7 +6,6 @@ test.describe('Registration Page - UI Element Presence Tests', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-up');
-        await page.waitForLoadState('networkidle');
     });
 
     // REG-001: Page heading is displayed correctly
@@ -66,9 +65,9 @@ test.describe('Registration Page - UI Element Presence Tests', () => {
 
     // REG-010: Social registration buttons are present
     test('REG-010: Google, Microsoft and GitHub social registration buttons should be visible', async ({ page }) => {
-        const googleBtn = page.getByRole('button', { name: /google/i });
-        const microsoftBtn = page.getByRole('button', { name: /microsoft/i });
-        const githubBtn = page.getByRole('button', { name: /github/i });
+        const googleBtn = page.locator('#auth-element-sign-in-google-button');
+        const microsoftBtn = page.locator('#auth-element-sign-in-microsoft-button');
+        const githubBtn = page.locator('#auth-element-sign-in-github-button');
 
         await expect(googleBtn).toBeVisible();
         await expect(microsoftBtn).toBeVisible();
@@ -81,7 +80,6 @@ test.describe('Registration Page - Form Validation Edge Cases', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-up');
-        await page.waitForLoadState('networkidle');
     });
 
     // REG-011: Submit with all fields empty
@@ -182,7 +180,6 @@ test.describe('Registration Page - Security Edge Cases', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-up');
-        await page.waitForLoadState('networkidle');
     });
 
     // REG-019: SQL Injection (email)
@@ -229,7 +226,6 @@ test.describe('Registration Page - Navigation and UX Tests', () => {
 
     test.beforeEach(async ({ page }) => {
         await page.goto('/sign-up');
-        await page.waitForLoadState('networkidle');
     });
 
     // REG-022: Link to return to login page
@@ -237,7 +233,7 @@ test.describe('Registration Page - Navigation and UX Tests', () => {
         const loginLink = page.locator('a[href="/sign-in"]');
         await expect(loginLink).toBeVisible();
         await loginLink.click();
-        await page.waitForLoadState('networkidle');
+        await page.waitForURL('**/sign-in');
         expect(page.url()).toContain('/sign-in');
     });
 

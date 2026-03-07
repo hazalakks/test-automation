@@ -102,9 +102,10 @@ After reviewing the generated tests, I identified **5 tests with weak or meaning
 
 **5. Bug Report Verification**
 AI initially reported 4 bugs. Through manual verification:
-- **BUG-001** (weak email validation) was tested by hand and found to be a **false positive** — the validation was working correctly. Removed from the report.
+- **BUG-001** (Turnstile language issue) was evaluated and determined to be a **false positive** — Cloudflare sets language based on IP/Browser dynamically, making it expected behavior. Removed from the report.
 - **BUG-004** (missing autocomplete attribute) was evaluated and determined to be a **best practice suggestion**, not a real bug. Also removed.
-- The remaining **2 bugs** were confirmed as valid through hands-on testing.
+- **BUG-00X** (weak email validation) was tested by hand and found to be a false positive — the validation was working correctly. Removed.
+- The remaining **1 bug** (Terminology inconsistency, BUG-002) was confirmed as valid through hands-on testing.
 
 **6. Documentation & Refinement**
 All documentation (README, test cases, bug reports) was drafted with AI, then iteratively refined — restructured, translated from Turkish to English, and adjusted based on manual review.
